@@ -1,8 +1,10 @@
+const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+const defaultBackend = isLocalhost ? 'http://127.0.0.1:8000' : '';
+
 const CONFIG = {
-    // Determine backend URL. If running locally, it will be localhost.
-    // Ensure you provide BACKEND_URL env var during deployment in Vercel to override
-    BACKEND_URL: window.BACKEND_URL || 'http://127.0.0.1:8000',
-    WS_URL: window.WS_URL || 'ws://127.0.0.1:8000/ws',
+    // During deployment, set window.BACKEND_URL in index.html or as an environment variable
+    BACKEND_URL: window.BACKEND_URL || defaultBackend,
+    WS_URL: window.WS_URL || (window.BACKEND_URL ? window.BACKEND_URL.replace('http', 'ws') + '/ws' : (defaultBackend + '/ws').replace('http', 'ws')),
 
     COLORS: {
         safe: '#00ffcc',

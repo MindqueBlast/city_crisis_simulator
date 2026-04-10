@@ -117,8 +117,10 @@
                 </select>
 
                 <div class="button-group">
-                    <button id="btn-run-scenario" class="btn primary has-tooltip" data-tooltip="Execute the selected scenario">Run Simulation</button>
-                    <button id="btn-start-tutorial" class="btn outline has-tooltip" data-tooltip="Learn how to read the dashboard">Guided Tour</button>
+                    <button id="btn-run-scenario" class="btn primary has-tooltip"
+                        data-tooltip="Execute the selected scenario">Run Simulation</button>
+                    <button id="btn-start-tutorial" class="btn outline has-tooltip"
+                        data-tooltip="Learn how to read the dashboard">Guided Tour</button>
                 </div>
             </section>
 
@@ -145,6 +147,11 @@
 
     <!-- Custom tooltip element for controls -->
     <div id="ui-tooltip" class="hidden"></div>
+
+    <!-- Deployment Connection (Paste your Render URL here) -->
+    <script>
+        window.BACKEND_URL = "https://city-crisis-simulator.onrender.com";
+    </script>
 
     <!-- Scripts -->
     <script src="config.js"></script>
