@@ -82,15 +82,18 @@ class GraphRenderer {
         this.edges = graphData.edges;
 
         graphData.nodes.forEach(apiNode => {
+            const targetRGB = this.hexToRgb(CONFIG.COLORS[apiNode.status] || CONFIG.COLORS.safe);
+            
             if (!this.nodes.has(apiNode.id)) {
                 this.nodes.set(apiNode.id, {
                     ...apiNode,
-                    displayColor: CONFIG.COLORS[apiNode.status],
+                    currentRGB: { ...targetRGB },
+                    targetRGB: { ...targetRGB },
                     pulsePhase: Math.random() * Math.PI * 2
                 });
             } else {
                 const node = this.nodes.get(apiNode.id);
-                node.targetColor = CONFIG.COLORS[apiNode.status];
+                node.targetRGB = targetRGB;
                 node.status = apiNode.status;
                 node.health = apiNode.health;
                 node.name = apiNode.name;
@@ -109,17 +112,11 @@ class GraphRenderer {
         let shorthandRegex = /^#?([a-f\d])([a-f\d])([a-f\d])$/i;
         hex = hex.replace(shorthandRegex, function(m, r, g, b) { return r + r + g + g + b + b; });
         let result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-        return result ? { r: parseInt(result[1], 16), g: parseInt(result[2], 16), b: parseInt(result[3], 16) } : null;
+        return result ? { r: parseInt(result[1], 16), g: parseInt(result[2], 16), b: parseInt(result[3], 16) } : {r:0,g:255,b:204};
     }
 
-    lerpColor(colorA, colorB, amount) { 
-        const ca = typeof colorA === 'string' && colorA.startsWith('#') ? this.hexToRgb(colorA) : this.hexToRgb(CONFIG.COLORS.safe);
-        const cb = typeof colorB === 'string' && colorB.startsWith('#') ? this.hexToRgb(colorB) : this.hexToRgb(CONFIG.COLORS.safe);
-        if(!ca || !cb) return colorA;
-        const r = Math.round(ca.r + (cb.r - ca.r) * amount);
-        const g = Math.round(ca.g + (cb.g - ca.g) * amount);
-        const b = Math.round(ca.b + (cb.b - ca.b) * amount);
-        return `rgb(${r}, ${g}, ${b})`;
+    lerp(v0, v1, t) {
+        return v0 * (1 - t) + v1 * t;
     }
 
     draw() {
@@ -177,14 +174,14 @@ class GraphRenderer {
             const x = node.x * this.width;
             const y = node.y * this.height;
             
-            if (node.targetColor && node.displayColor !== node.targetColor) {
-               node.displayColor = this.lerpColor(node.displayColor, node.targetColor, 0.05);
-               if (Math.abs(this.hexToRgb(node.targetColor)?.r - this.hexToRgb(node.displayColor)?.r) < 2) {
-                   node.displayColor = node.targetColor;
-               }
-            } else if (!node.displayColor) {
-               node.displayColor = node.targetColor || CONFIG.COLORS.safe;
+            // Update smoothed color (Lerp RGB directly)
+            if (node.targetRGB) {
+                node.currentRGB.r = this.lerp(node.currentRGB.r, node.targetRGB.r, 0.06);
+                node.currentRGB.g = this.lerp(node.currentRGB.g, node.targetRGB.g, 0.06);
+                node.currentRGB.b = this.lerp(node.currentRGB.b, node.targetRGB.b, 0.06);
             }
+            
+            const displayColor = `rgb(${Math.round(node.currentRGB.r)}, ${Math.round(node.currentRGB.g)}, ${Math.round(node.currentRGB.b)})`;
 
             node.pulsePhase += 0.05;
             let currentRadius = CONFIG.GRAPH.nodeRadius;
@@ -214,25 +211,31 @@ class GraphRenderer {
 
             const typeColor = CONFIG.COLORS['type_' + (node.type || 'residential').toLowerCase()];
 
-            // Inner circle is TYPE
+            // Inner circle: Mix type color with status color (slightly)
             this.ctx.beginPath();
             this.ctx.arc(x, y, currentRadius, 0, Math.PI * 2);
             this.ctx.fillStyle = typeColor;
             
             // Outer glow is STATUS
             this.ctx.shadowBlur = CONFIG.GRAPH.nodeGlow;
-            this.ctx.shadowColor = node.displayColor;
+            this.ctx.shadowColor = displayColor;
             
             // Draw
             this.ctx.fill();
             this.ctx.shadowBlur = 0;
             
-            // Status Ring Overlap
+            // Status Ring Overlap - much more prominent
             this.ctx.beginPath();
             this.ctx.arc(x, y, currentRadius + 1.5, 0, Math.PI * 2);
-            this.ctx.strokeStyle = node.displayColor;
-            this.ctx.lineWidth = 3;
+            this.ctx.strokeStyle = displayColor;
+            this.ctx.lineWidth = 3.5;
             this.ctx.stroke();
+
+            // Inner Status Core (Small dot to ensure user sees the color)
+            this.ctx.beginPath();
+            this.ctx.arc(x, y, 3, 0, Math.PI * 2);
+            this.ctx.fillStyle = displayColor;
+            this.ctx.fill();
 
             // Health bar arc over it
             if (node.health < 1.0 && node.health > 0.0) {
