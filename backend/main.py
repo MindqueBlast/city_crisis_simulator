@@ -27,12 +27,7 @@ manager = ConnectionManager()
 async def simulation_loop():
     while True:
         if simulation.is_running:
-            simulation.tick()
-            state = {
-                "type": "update",
-                "tick": simulation.tick_count,
-                "graph": model.to_dict()
-            }
+            state = simulation.tick()
             await manager.broadcast(state)
         await asyncio.sleep(1.0) # 1 Tick per second
 
