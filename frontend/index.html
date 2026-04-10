@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>City Crisis Simulator - Analytics Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- Diagnostic Report Modal -->
+    <div id="report-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h1>Diagnostic Report</h1>
+            <p>Simulation stabilized. Here is the post-event analysis.</p>
+            <div class="report-grid">
+                <div class="report-item">
+                    <div class="report-label">Total Affected Population</div>
+                    <div class="report-val" id="rep-pop">0</div>
+                </div>
+                <div class="report-item">
+                    <div class="report-label">Most Vulnerable Sector</div>
+                    <div class="report-val" id="rep-vuln">N/A</div>
+                </div>
+                <div class="report-item">
+                    <div class="report-label">Failure Origin Scenario</div>
+                    <div class="report-val" id="rep-origin">N/A</div>
+                </div>
+                <div class="report-item">
+                    <div class="report-label">System Resilience Score</div>
+                    <div class="report-val" id="rep-score">100/100</div>
+                </div>
+            </div>
+            <div class="report-chain">
+                <div class="report-label">Propagation Chain Analysis</div>
+                <div id="rep-chain">No data.</div>
+            </div>
+            <div class="modal-buttons" style="margin-top:2rem">
+                <button id="btn-close-report" class="btn primary">Close Report</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tutorial overlay -->
+    <div id="tutorial-layer" class="hidden">
+        <div id="tut-text-box" class="tut-box">
+            <h3 id="tut-title">Tutorial</h3>
+            <p id="tut-desc">Description</p>
+            <button id="tut-next" class="btn primary btn-small" style="width: 100%;">Next</button>
+        </div>
+    </div>
+
+    <!-- Mouse Tooltip -->
+    <div id="hover-tooltip" class="hidden">Tooltip</div>
+
+    <div class="app-container">
+        <!-- Main Canvas View (Left 70%) -->
+        <main class="canvas-container">
+            <canvas id="graph-canvas"></canvas>
+
+            <div class="hud overlay-top-left">
+                <h1>City Crisis Simulator <span class="subtitle">(LIVE ANALYSIS)</span></h1>
+                <div class="status-indicator">
+                    <span class="pulse-dot"></span>
+                    <span id="connection-status">Connecting...</span>
+                </div>
+            </div>
+
+            <!-- Legend Panel -->
+            <div class="legend-panel overlay-bottom-left">
+                <h3>Node Types</h3>
+                <ul>
+                    <li><span class="legend-swatch type-power"></span> Power Substation</li>
+                    <li><span class="legend-swatch type-transport"></span> Transport Hub</li>
+                    <li><span class="legend-swatch type-health"></span> Medical Sector</li>
+                    <li><span class="legend-swatch type-residential"></span> Residential Block</li>
+                    <li><span class="legend-swatch type-industrial"></span> Industrial Zone</li>
+                </ul>
+                <h3 style="margin-top:1rem">Status Indicator</h3>
+                <ul>
+                    <li><span style="color:var(--color-safe)">●</span> Safe</li>
+                    <li><span style="color:var(--color-warning)">●</span> At Risk</li>
+                    <li><span style="color:var(--color-danger)">●</span> Critical Failure</li>
+                </ul>
+            </div>
+
+            <!-- Real-time Insights Feed -->
+            <div class="system-log overlay-top-right">
+                <h3>SYSTEM INSIGHTS</h3>
+                <div class="log-feed" id="log-feed">
+                    <div class="log-entry">Waiting for scenario execution...</div>
+                </div>
+            </div>
+        </main>
+
+        <!-- UI Sidebar (Right 30%) -->
+        <aside class="dashboard-panel">
+            <header class="panel-header">
+                <h2>ANALYTICS DASHBOARD</h2>
+                <p>Simulate logic-driven cascading infrastructure failures</p>
+            </header>
+
+            <section class="scenario-section">
+                <h3>Scenario Configuration</h3>
+                <p class="section-desc">Select initial network failure conditions</p>
+
+                <select id="scenario-select" class="dropdown-select">
+                    <option value="Random Failure">Random Node Failure</option>
+                    <option value="Power Grid Cascade">Targeted: Power Grid Collapse</option>
+                    <option value="Transport Gridlock">Targeted: Transport Gridlock</option>
+                    <option value="Health Sector Collapse">Targeted: Health Sector Collapse</option>
+                </select>
+
+                <div class="button-group">
+                    <button id="btn-run-scenario" class="btn primary has-tooltip" data-tooltip="Execute the selected scenario">Run Simulation</button>
+                    <button id="btn-start-tutorial" class="btn outline has-tooltip" data-tooltip="Learn how to read the dashboard">Guided Tour</button>
+                </div>
+            </section>
+
+            <section class="metrics-grid">
+                <div class="metric-card">
+                    <span class="metric-label">TICK</span>
+                    <span class="metric-value" id="metric-tick">0</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">CRITICAL</span>
+                    <span class="metric-value damage" id="metric-danger">0</span>
+                </div>
+            </section>
+
+            <!-- District Inspector -->
+            <section class="inspector-section" style="flex: 1;">
+                <h3>NODE INSPECTOR</h3>
+                <div id="inspector-content" class="inspector-empty">
+                    <p>Select a node on the network to inspect attributes.</p>
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    <!-- Custom tooltip element for controls -->
+    <div id="ui-tooltip" class="hidden"></div>
+
+    <!-- Scripts -->
+    <script src="config.js"></script>
+    <script src="graph_renderer.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
